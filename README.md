@@ -129,6 +129,10 @@ docker compose down
 
 MongoDB data is retained in the `mongo-data` Docker volume.
 
+### Render deployment
+
+Deploy the repository root using the root `Dockerfile`. Add `MONGO_URI` to the Render service's environment settings with your MongoDB Atlas connection string. Do not commit database credentials to the repository. The app requires this variable in production and will report a clear configuration error if it is missing; local development continues to default to MongoDB on localhost.
+
 ## API Endpoints
 
 | Method | Endpoint                   | Description                    |
