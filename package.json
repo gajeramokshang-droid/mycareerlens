@@ -1,0 +1,13 @@
+{
+  "name": "mycareerlens",
+  "version": "4.1.13",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "start": "docker compose up --build",
+    "start:server": "npm --prefix server start",
+    "start:client": "npm --prefix client start",
+    "build": "npm --prefix client run build",
+    "stop": "docker compose down"
+  }
+}
