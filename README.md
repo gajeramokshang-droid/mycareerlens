@@ -47,8 +47,8 @@ mycareerlens/
 
 ## Prerequisites
 
-- Node.js (v14 or higher)
-- npm (v6 or higher)
+- Node.js (v20.19 or higher)
+- npm (v10 or higher)
 - MongoDB (v4.4 or higher)
 
 ## Setup Instructions
@@ -131,7 +131,7 @@ MongoDB data is retained in the `mongo-data` Docker volume.
 
 ### Render deployment
 
-Deploy the repository root using the root `Dockerfile`. Add `MONGO_URI` to the Render service's environment settings with your MongoDB Atlas connection string. Do not commit database credentials to the repository. The app requires this variable in production and will report a clear configuration error if it is missing; local development continues to default to MongoDB on localhost.
+Deploy the repository root using the root `Dockerfile` (not `server/Dockerfile`, which only builds the backend). The Docker images use Node.js 22 to meet the MongoDB driver's Node.js requirement. Add `MONGO_URI` to the Render service's environment settings with your MongoDB Atlas connection string. Do not commit database credentials to the repository. The app requires this variable in production and will report a clear configuration error if it is missing; local development continues to default to MongoDB on localhost.
 
 ## API Endpoints
 
