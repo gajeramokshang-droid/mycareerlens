@@ -28,6 +28,7 @@ export default function App() {
   const [showSave, setShowSave] = useState(false);
   const [stats, setStats] = useState({ visits: 0, completions: 0 });
   const [loading, setLoading] = useState(true);
+  const [browserStorage, setBrowserStorage] = useState(api.isUsingBrowserStorage());
   
   const navigate = useNavigate();
 
@@ -70,6 +71,7 @@ export default function App() {
         if (statsData.success) {
           setStats(statsData.stats);
         }
+        setBrowserStorage(api.isUsingBrowserStorage());
       } catch (error) {
         console.error('Init error:', error);
       } finally {
@@ -122,6 +124,7 @@ export default function App() {
   const createNewSession = async (profileData) => {
     try {
       const data = await api.createSession(profileData);
+      setBrowserStorage(api.isUsingBrowserStorage());
       if (data.success) {
         const newSessionId = data.session.sessionId;
         setSessionId(newSessionId);
@@ -204,6 +207,11 @@ export default function App() {
       <SaveIndicator show={showSave} />
       
       <main id="appMain" tabIndex="-1">
+        {browserStorage && (
+          <div className="browser-storage-notice" role="status">
+            Free browser-only mode: your profile, answers, results, and stats stay in this browser and are not shared with a database or synced to other devices. Clearing this browser’s site data removes them.
+          </div>
+        )}
         <Routes>
           <Route path="/" element={
             <Landing 
@@ -261,7 +269,11 @@ export default function App() {
         <div className="container">
           <p><strong>MyCareerLens</strong> is a research-informed career exploration tool. It is not a clinical diagnostic and should not replace professional counseling for major academic decisions. <strong>This tool does not provide professional, clinical, or diagnostic evaluation of any kind.</strong> No outcomes, results, or career paths suggested by this tool are guaranteed.</p>
           <p>Inspired by established academic frameworks: Gardner's Multiple Intelligences (1983), Holland's RIASEC (1959), Big Five Personality Model, learning style preferences (Fleming's VARK model), and Goleman's Emotional Intelligence (1995). This tool is independently developed and is not affiliated with, endorsed by, or connected to any authors, organizations, or official providers of the referenced academic frameworks.</p>
-          <p>MyCareerLens respects your privacy. Your responses and results are stored securely in our database. No personal data is shared or sold.</p>
+          <p>
+            {browserStorage
+              ? 'In free browser-only mode, your responses and results are stored in this browser and are not synced to other devices.'
+              : 'MyCareerLens respects your privacy. Your responses and results are stored securely in our database. No personal data is shared or sold.'}
+          </p>
           <p>Free forever. No premium. No upsell. Credits: Google Fonts, OpenDyslexic.</p>
         </div>
       </footer>

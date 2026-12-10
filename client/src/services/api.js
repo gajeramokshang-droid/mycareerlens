@@ -1,28 +1,47 @@
+import {
+  enableBrowserStorage,
+  handleBrowserRequest,
+  isBrowserStorageEnabled,
+} from './browserStorage';
+
 const API_BASE = process.env.REACT_APP_API_URL || '/api';
 
 async function fetchAPI(endpoint, options = {}) {
+  if (isBrowserStorageEnabled()) {
+    return handleBrowserRequest(endpoint, options);
+  }
+
   const url = `${API_BASE}${endpoint}`;
-  
+
+  let response;
   try {
-    const response = await fetch(url, {
+    response = await fetch(url, {
       ...options,
       headers: {
         'Content-Type': 'application/json',
         ...options.headers,
       },
     });
-    
-    const data = await response.json();
-    
-    if (!response.ok) {
-      throw new Error(data.error || 'API Error');
-    }
-    
-    return data;
   } catch (error) {
-    console.error(`API Error (${endpoint}):`, error);
-    throw error;
+    enableBrowserStorage();
+    return handleBrowserRequest(endpoint, options);
   }
+
+  const contentType = response.headers.get('content-type') || '';
+  if (
+    (endpoint === '/stats' && response.status === 404) ||
+    !contentType.includes('application/json')
+  ) {
+    enableBrowserStorage();
+    return handleBrowserRequest(endpoint, options);
+  }
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || 'API Error');
+  }
+
+  return data;
 }
 
 // Session APIs
@@ -54,10 +73,17 @@ export async function getStats() {
   return fetchAPI('/stats');
 }
 
-export default {
+export function isUsingBrowserStorage() {
+  return isBrowserStorageEnabled();
+}
+
+const api = {
   createSession,
   getSession,
   updateSession,
   getResults,
   getStats,
+  isUsingBrowserStorage,
 };
+
+export default api;
